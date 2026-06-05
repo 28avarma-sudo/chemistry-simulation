@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 AP Chem: Advanced Equilibrium Kinetics & Thermodynamics Workspace</title>
+    <style>
+        :root {
+            --bg-slate: #0f172a;
+            --bg-canvas: #020617;
+            --panel-bg: #ffffff;
+            --panel-dark: #1e293b;
+            --text-main: #334155;
+            --text-light: #f8fafc;
+            --accent-blue: #3b82f6;
+            --accent-red: #ef4444;
+            --accent-green: #10b981;
+            --accent-emerald: #059669;
+            --accent-purple: #8b5cf6;
+            --border-color: #e2e8f0;
+            --border-dark: #334155;
+            --font-stack: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            font-family: var(--font-stack);
+            background-color: #f1f5f9;
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .dashboard-nav {
+            width: 100%;
+            background-color: var(--bg-slate);
+            display: flex;
+            justify-content: center;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav-container {
+            max-width: 1400px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+        .nav-brand {
+            color: var(--text-light);
+            font-weight: 800;
+            font-size: 1.1em;
+            letter-spacing: 0.05em;
+        }
+        .nav-tabs { display: flex; }
+        .page-tab-btn {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            padding: 20px 24px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-bottom: 4px solid transparent;
+        }
+        .page-tab-btn:hover { color: #f1f5f9; background-color: #1e293b; }
+        .page-tab-btn.active {
+            color: var(--accent-blue);
+            border-bottom-color: var(--accent-blue);
+            background-color: var(--bg-canvas);
+        }
+
+        header.title-block {
+            text-align: center;
+            margin: 30px 0 15px 0;
+        }
+        header.title-block h1 { color: var(--bg-slate); margin: 0 0 5px 0; font-size: 2.2em; font-weight: 800; }
+        header.title-block p { color: #64748b; margin: 0; font-size: 1.1em; }
+        
+        .page-view { display: none; max-width: 1400px; width: 100%; padding: 0 20px 40px 20px; box-sizing: border-box; }
+        .page-view.active { display: flex; flex-direction: column; gap: 24px; }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            width: 100%;
+        }
+        @media (max-width: 1100px) {
+            .grid-layout { grid-template-columns: 1fr; }
+        }
+
+        .dashboard-card {
+            background: var(--panel-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .card-header {
+            background: #f8fafc;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .card-header h3 { margin: 0; font-size: 1.05em; font-weight: 700; color: var(--bg-slate); text-transform: uppercase; letter-spacing: 0.03em; }
+        .card-body { padding: 20px; flex-grow: 1; display: flex; flex-direction: column; gap: 16px; }
+
+        .visualizer-outer {
+            position: relative;
+            height: 280px;
+            width: 100%;
+            background-color: var(--bg-canvas); 
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border-dark);
+        }
+        .piston-head {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 40%; 
+            background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+            border-bottom: 6px solid #64748b;
+            box-sizing: border-box;
+            display: flex; align-items: flex-end; justify-content: center;
+            z-index: 10;
+            transition: height 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        .piston-label { color: #94a3b8; font-size: 0.75em; font-weight: 800; padding-bottom: 6px; letter-spacing: 0.1em; text-transform: uppercase; pointer-events: none; }
+        .visualizer-gas-space { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+        
+        .particle { position: absolute; border-radius: 50%; will-change: transform; transform: translate(-50%, -50%); transition: opacity 0.3s; }
+        .N2 { background-color: var(--accent-blue); width: 12px; height: 12px; box-shadow: 0 0 8px var(--accent-blue); z-index: 5; }
+        .H2 { background-color: var(--accent-red); width: 6px; height: 6px; box-shadow: 0 0 6px var(--accent-red); z-index: 4; }
+        .NH3 { background-color: var(--accent-green); width: 16px; height: 16px; box-shadow: 0 0 10px var(--accent-green); z-index: 6; }
+        .particle.removing { transform: translate(-50%, -50%) scale(0); opacity: 0; transition: all 0.3s ease-out; }
+
+        .chart-container {
+            width: 100%;
+            height: 280px;
+            background: var(--bg-canvas);
+            border-radius: 8px;
+            position: relative;
+            border: 1px solid var(--border-dark);
+        }
+        .chart-svg { width: 100%; height: 100%; }
+        .chart-line { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; transition: d 0.08s cubic-bezier(0.4, 0, 0.2, 1); }
+        .line-n2 { stroke: var(--accent-blue); }
+        .line-h2 { stroke: var(--accent-red); }
+        .line-nh3 { stroke: var(--accent-green); }
+        .grid-line { stroke: #1e293b; stroke-width: 1; stroke-dasharray: 4,4; }
+        .axis-text { font-family: monospace; font-size: 10px; fill: #64748b; }
+
+        .cap-warning {
+            display: none;
+            background-color: #fffbeb;
+            color: #b45309;
+            border: 1px solid #fde68a;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.85em;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: -6px;
+        }
+
+        .control-strip { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 8px; }
+        .control-group-title { font-size: 0.8em; font-weight: 800; text-transform: uppercase; color: #64748b; margin-bottom: 4px; display: flex; align-items: center; gap: 4px;}
+        
+        .control-strip button {
+            background-color: #f1f5f9; color: var(--bg-slate); border: 1px solid var(--border-color);
+            padding: 10px; border-radius: 8px; font-weight: 700; font-size: 0.85em; cursor: pointer; transition: all 0.15s ease;
+        }
+        .control-strip button:hover:not(:disabled) { background-color: var(--bg-slate); color: white; border-color: var(--bg-slate); }
+        .control-strip button:disabled { opacity: 0.4; cursor: not-allowed; background-color: #e2e8f0; color: #94a3b8; }
+
+        .slider-wrapper { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+        .slider-header { display: flex; justify-content: space-between; font-size: 0.9em; font-weight: 700; color: #475569; }
+        input[type="range"] {
+            -webkit-appearance: none; appearance: none; width: 100%; height: 6px; background: #e2e8f0; border-radius: 5px; outline: none; cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--accent-blue); transition: transform 0.1s;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+        input[type="range"]:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        .metric-card { background: #f8fafc; border: 1px solid var(--border-color); padding: 10px; border-radius: 8px; text-align: center; }
+        .metric-card .label { font-size: 0.72em; text-transform: uppercase; font-weight: 700; color: #64748b; margin-bottom: 2px; }
+        .metric-card .value { font-family: monospace; font-size: 1.15em; font-weight: 700; color: var(--bg-slate); }
+
+        .status-banner {
+            text-align: center; font-size: 0.95em; font-weight: 700; padding: 12px; border-radius: 8px; border: 1px solid transparent;
+            letter-spacing: 0.02em; line-height: 1.4;
+        }
+        .equilibrium { background-color: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+        .shifting-right { background-color: #fff7ed; color: #9a3412; border-color: #fed7aa; }
+        .shifting-left { background-color: #fbf7ff; color: #6b21a8; border-color: #e9d5ff; }
+
+        .action-submit-btn {
+            background-color: #cbd5e1; color: #94a3b8; border: none; padding: 16px; border-radius: 8px;
+            font-size: 1em; font-weight: 700; cursor: pointer; transition: all 0.2s ease; width: 100%; box-sizing: border-box;
+        }
+        .action-submit-btn.pulse { 
+            animation: pulseEmerald 2s infinite ease-in-out; 
+            background-color: var(--accent-emerald); 
+            color: white;
+        }
+        .action-submit-btn.pulse:hover { 
+            background-color: #047857; 
+            transform: translateY(-1px); 
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); 
+        }
+        .action-submit-btn:disabled { cursor: not-allowed; transform: none; box-shadow: none; }
+
+        .quiz-subtabs { display: flex; gap: 8px; border-bottom: 2px solid var(--border-color); padding-bottom: 8px; margin-bottom: 16px; }
+        .quiz-subtab-btn {
+            background: none; border: none; padding: 8px 16px; font-size: 0.95em; font-weight: 700; color: #64748b; cursor: pointer; border-radius: 6px; transition: all 0.15s;
+        }
+        .quiz-subtab-btn:hover { background: #f1f5f9; color: var(--bg-slate); }
+        .quiz-subtab-btn.active { background: var(--bg-slate); color: white; }
+
+        .quiz-panel { display: none; }
+        .quiz-panel.active { display: flex; flex-direction: column; gap: 16px; }
+
+        .frq-textarea { width: 100%; min-height: 120px; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; font-family: inherit; font-size: 0.95em; box-sizing: border-box; resize: vertical; }
+        .reveal-box { display: none; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 16px; font-size: 0.95em; line-height: 1.6; color: #14532d; }
+
+        .mcq-option-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            padding: 14px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-weight: 600;
+            color: var(--text-main);
+            text-align: left;
+            width: 100%;
+            box-sizing: border-box;
+            margin-bottom: 8px;
+        }
+        .mcq-option-row:hover:not(.disabled) {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+        .mcq-option-row input[type="radio"] {
+            margin-top: 4px;
+            cursor: pointer;
+            accent-color: var(--accent-blue);
+        }
+        .mcq-option-row.correct {
+            background-color: #ecfdf5 !important;
+            border-color: var(--accent-emerald) !important;
+            color: #065f46 !important;
+        }
+        .mcq-option-row.incorrect {
+            background-color: #fff5f5 !important;
+            border-color: var(--accent-red) !important;
+            color: #b91c1c !important;
+        }
+        .mcq-option-row.disabled {
+            cursor: not-allowed;
+        }
+        .mcq-finish-box {
+            display: none;
+            padding: 16px;
+            border-radius: 8px;
+            font-size: 0.95em;
+            line-height: 1.6;
+            margin-top: 10px;
+            border: 1px solid transparent;
+        }
+        .mcq-finish-box.correct {
+            display: block;
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+            color: #14532d;
+        }
+        .mcq-finish-box.incorrect {
+            display: block;
+            background: #fff5f5;
+            border-color: #fca5a5;
+            color: #7f1d1d;
+        }
+
+        .quiz-nav-btn {
+            background-color: #f1f5f9; color: var(--bg-slate); border: 1px solid var(--border-color);
+            padding: 10px 20px; border-radius: 8px; font-weight: 700; font-size: 0.9em; cursor: pointer; transition: all 0.15s;
+        }
+        .quiz-nav-btn:hover { background-color: var(--bg-slate); color: white; }
+
+        .chart-legend { display: flex; justify-content: center; gap: 16px; font-size: 0.8em; font-weight: 700; }
+        .legend-pill { display: flex; align-items: center; gap: 6px; }
+        .pill-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+        .lesson-container { display: flex; flex-direction: column; gap: 24px; }
+        .lesson-section { background: white; border-radius: 12px; padding: 24px; border: 1px solid var(--border-color); box-shadow: 0 1px 3px rgba(0,0,0,0.02); }
+        .lesson-section h2 { margin-top: 0; font-size: 1.4em; color: var(--bg-slate); border-bottom: 2px solid #f1f5f9; padding-bottom: 10px; font-weight: 800; }
+        .lesson-section h3 { font-size: 1.1em; color: var(--panel-dark); margin-top: 18px; margin-bottom: 8px; }
+        .lesson-section p { line-height: 1.65; color: #475569; font-size: 0.98em; }
+        .lesson-section ul, .lesson-section ol { padding-left: 20px; line-height: 1.65; color: #475569; }
+        .lesson-section li { margin-bottom: 8px; }
+
+        @keyframes pulseEmerald {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); }
+            70% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="dashboard-nav">
+        <div class="nav-container">
+            <div class="nav-brand">📊 QUANTITATIVE CHEMICAL EQUILIBRIUM ANALYTICS ENGINE</div>
+            <div class="nav-tabs">
+                <button id="nav-info" class="page-tab-btn" onclick="switchMainPage('info')">📖 AP Curriculum Focus</button>
+                <button id="nav-sim" class="page-tab-btn active" onclick="switchMainPage('sim')">🧪 Kinetics Matrix</button>
+                <button id="nav-quiz" class="page-tab-btn" onclick="switchMainPage('quiz')">📝 AP Assessment Module</button>
+            </div>
+        </div>
+    </nav>
+
+    <header class="title-block">
+        <h1>Gaseous Ammonia Synthesis System Optimizer (Unit 7)</h1>
+        <p>Thermodynamic Profile: N<sub>2</sub>(g) + 3H<sub>2</sub>(g) ⇌ 2NH<sub>3</sub>(g) | &Delta;H° = -92.2 kJ/mol<sub>rxn</sub> (Exothermic)</p>
+    </header>
+
+    <div id="page-information" class="page-view">
+        <div class="lesson-container">
+            
+            <div class="lesson-section">
+                <h2>📖 CED Theme: Dynamic Equilibrium & The Law of Mass Action</h2>
+                <p>Dynamic equilibrium represents a state where the forward and reverse reaction rates are precisely equal (r<sub>f</sub> = r<sub>r</sub>). At this macroscopic stasis, the concentrations of aqueous or gaseous constituents remain invariant over time. This condition is quantified by the <strong>Law of Mass Action</strong>, establishing the dimensionless thermodynamic constant K<sub>c</sub>.</p>
+                <p>AP Chemistry candidates must avoid treating Le Chatelier’s Principle as a baseline qualitative shorthand. External perturbations do not "force a desire" to shift; instead, they represent a momentary mathematical dislocation of the system's active parameters away from steady-state bounds, meaning the **Reaction Quotient (Q<sub>c</sub>)** no longer evaluates identically to the **Equilibrium Constant (K<sub>c</sub>)**.</p>
+            </div>
+
+            <div class="lesson-section">
+                <h2>📐 Displacing the Concentration Vector: Q_c vs. K_c Criteria</h2>
+                <p>For the reduction of atmospheric nitrogen, the reaction quotient expression tracking instantaneous systemic coordinates takes the form:</p>
+                <div style="text-align: center; margin: 15px 0; font-size: 1.25em; font-weight: bold; background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px dashed #cbd5e1; color: var(--bg-slate);">
+                    Q<sub>c</sub> = [NH<sub>3</sub>]<sup>2</sup> / ([N<sub>2</sub>][H<sub>2</sub>]<sup>3</sup>) &nbsp;|&nbsp; Q<sub>p</sub> = (P<sub>NH₃</sub>)<sup>2</sup> / (P<sub>N₂</sub> · (P<sub>H₂</sub>)<sup>3</sup>)
+                </div>
+                <h3>Rigorous Thermodynamic Realities:</h3>
+                <ul>
+                    <li><strong>Reactant Enrichment (&Delta; [ Reactant ] &gt; 0):</strong> Mass injection expands the denominator. This immediately yields the criterion <strong>Q<sub>c</sub> &lt; K<sub>c</sub></strong>. To re-establish equivalent bounds, the rate of forward effective collisions must temporarily eclipse the reverse path (r<sub>f</sub> &gt; r<sub>r</sub>), yielding a net forward conversion vector (Shift Right) until Q<sub>c</sub> re-scales to equal K<sub>c</sub>.</li>
+                    <li><strong>Product Enrichment (&Delta; [ Product ] &gt; 0):</strong> Mass injection expands the numerator, yielding <b>Q<sub>c</sub> &gt; K<sub>c</sub></b>. The decomposition velocity overtakes synthesis (r<sub>r</sub> &gt; r<sub>f</sub>), yielding a net reverse conversion vector (Shift Left).</li>
+                </ul>
+                <p><em>CRITICAL CONCEPTUAL RULE: Modifying individual mass coordinates yields an instantaneous mathematical offset for Q<sub>c</sub>, but has absolutely **zero impact** on the numeric value of the thermodynamic equilibrium constant K<sub>c</sub>.</em></p>
+            </div>
+
+            <div class="lesson-section">
+                <h2>📦 Volume Compression, Total Gas Molar Density, and Partial Pressure Mechanics</h2>
+                <p>Modifying container volume changes the total system pressure (P<sub>total</sub>) by forcing identical gas moles into altered volumetric bounds (M = n/V). According to ideal gas behavior (P = nRT / V), a compression step drives up the individual partial pressures of all reactive components proportionally.</p>
+                <h3>Stoichiometric Exponent Analysis:</h3>
+                <p>Consider the asymmetric gaseous stoichiometric profiles of the system:</p>
+                <div style="text-align: center; margin: 12px 0; font-weight: 700; color: #475569;">
+                    1 N<sub>2</sub>(g) + 3 H<sub>2</sub>(g) ⇌ 2 NH<sub>3</sub>(g) &nbsp;&rArr;&nbsp; 4 Moles of Reactant Gas vs. 2 Moles of Product Gas
+                </div>
+                <p>If the boundary volume is halved (V<sub>f</sub> = 0.5V<sub>0</sub>), the instantaneous concentrations of all species double (2&times;). Substituting into the quotient expression reveals:</p>
+                <div style="text-align: center; margin: 10px 0; font-family: monospace; font-weight: 700;">
+                    Q<sub>new</sub> = (2[NH<sub>3</sub>])<sup>2</sup> / ((2[N<sub>2</sub>])(2[H<sub>2</sub>])<sup>3</sup>) = 4[NH<sub>3</sub>]<sup>2</sup> / (16[N<sub>2</sub>][H<sub>2</sub>]<sup>3</sup>) = 0.25 · Q<sub>old</sub>
+                </div>
+                <p>This mathematical reduction establishes that **Q<sub>c</sub> &lt; K<sub>c</sub>**. The system must shift **forward (Right)** to lower the absolute pressure stress by converting 4 high-entropy gas entities into 2 localized product structures.</p>
+
+                <h3>The Rigid vs. Flexible Inert Gas Variable:</h3>
+                <ul>
+                    <li><strong>Rigid Container, Constant Volume:</strong> Injecting an unreactive gas like Helium (He) raises P<sub>total</sub> via new wall impacts. However, because V is static, the localized molar density (n/V) and individual **partial pressures (P<sub>i</sub>)** of the active entities remain completely unchanged. Since the values inside the law of mass action are unaffected, **Q<sub>c</sub> = K<sub>c</sub>, and no shift occurs.**</li>
+                    <li><strong>Movable Piston, Constant Total Pressure:</strong> Injecting an inert gas into a flexible chamber forces the volume to expand (&Delta;V &gt; 0) to keep total internal and external pressures equal. This expansion decreases the partial pressures of the active components, diluting the mixture and shifting the system toward the side with more gas moles (Shift Left).</li>
+                </ul>
+            </div>
+
+            <div class="lesson-section">
+                <h2>🌡️ van 't Hoff Perturbations: Redefining the Baseline Constant K_c</h2>
+                <p>Temperature variation represents a distinct thermodynamic perturbation. Unlike mass or volume modifications, **changing the temperature shifts the equilibrium by physically altering the value of K<sub>c</sub> itself.**</p>
+                <h3>Exothermic Profile Evaluation (&Delta;H° = -92.2 kJ/mol<sub>rxn</sub>)</h3>
+                <p>Because the synthesis pathway releases enthalpy, thermal energy operates formally as a product entity on the right-hand side:</p>
+                <div style="text-align: center; font-weight: bold; margin: 12px 0; background: #fff5f5; padding: 10px; border-radius: 6px; border: 1px solid #fca5a5; color: var(--accent-red);">
+                    N<sub>2</sub>(g) + 3H<sub>2</sub>(g) ⇌ 2NH<sub>3</sub>(g) + Energy (&Delta;H° &lt; 0)
+                </div>
+                <ul>
+                    <li><strong>Thermal Core Elevation (&Delta;T &gt; 0):</strong> Adding thermal energy shifts the reaction **Left (⬅️)** to consume the added heat. This decreases the equilibrium concentration of products while increasing reactants, leading to a **decrease in K<sub>c</sub>**.</li>
+                    <li><strong>Thermal Core Reduction (&Delta;T &lt; 0):</strong> Removing thermal energy shifts the system **Right (➔)** to replace the lost heat, leading to an **increase in K<sub>c</sub>**.</li>
+                </ul>
+                <p>From an Arrhenius perspective, an increase in temperature accelerates *both* reaction rates because more particles exceed the activation energy threshold. However, because the reverse endothermic path has a larger activation energy (E<sub>a, reverse</sub> = E<sub>a, forward</sub> + |&Delta;H°|), it is significantly more sensitive to temperature adjustments. Heating the system boosts the reverse rate constant (k<sub>r</sub>) more than the forward rate constant (k<sub>f</sub>), causing the ratio K<sub>c</sub> = k<sub>f</sub> / k<sub>r</sub> to decrease.</p>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="page-simulation" class="page-view active">
+        <div class="grid-layout">
+            
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3>Microscopic Particulate Core Chamber</h3>
+                    <div style="font-size:0.8em; font-weight:700; color:#64748b;" id="particleCounter">Molar Count: -</div>
+                </div>
+                <div class="card-body">
+                    <div class="visualizer-outer">
+                        <div class="piston-head" id="piston"><span class="piston-label">⛓️ Rigid Boundary Barrier (Volume Constraint Boundary)</span></div>
+                        <div class="visualizer-gas-space" id="box"></div>
+                    </div>
+                    
+                    <div class="slider-wrapper">
+                        <div class="slider-header"><span>📥 Mass Injections (Moles of Reactive Species)</span></div>
+                        <div id="capWarning" class="cap-warning">⚠️ System near full physical density capacity limits.</div>
+                        
+                        <div style="margin-top: 5px;">
+                            <div class="control-group-title"><span style="color:var(--accent-blue)">■</span> Nitrogen Gas Coordinates</div>
+                            <div class="control-strip">
+                                <button id="addN2Btn" onclick="injectSpecies('N2')">⚡ Inject N₂ (g)</button>
+                                <button id="remN2Btn" onclick="removeSpecies('N2')">💨 Sequestrate N₂ (g)</button>
+                            </div>
+
+                            <div class="control-group-title"><span style="color:var(--accent-red)">■</span> Hydrogen Gas Coordinates</div>
+                            <div class="control-strip">
+                                <button id="addH2Btn" onclick="injectSpecies('H2')">⚡ Inject H₂ (g)</button>
+                                <button id="remH2Btn" onclick="removeSpecies('H2')">💨 Sequestrate H₂ (g)</button>
+                            </div>
+
+                            <div class="control-group-title"><span style="color:var(--accent-green)">■</span> Ammonia Gas Coordinates</div>
+                            <div class="control-strip">
+                                <button id="addNH3Btn" onclick="injectSpecies('NH3')">⚡ Inject NH₃ (g)</button>
+                                <button id="remNH3Btn" onclick="removeSpecies('NH3')">💨 Sequestrate NH₃ (g)</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="slider-wrapper" id="groupTemp">
+                        <div class="slider-header"><span>🌡️ System Temperature (Isothermal Bound)</span><span id="tempVal" style="color:var(--accent-red)">300 K</span></div>
+                        <input type="range" id="rangeTemp" min="200" max="600" value="300" step="50" oninput="changeTemperature(this.value)">
+                    </div>
+
+                    <div class="slider-wrapper" id="groupVol">
+                        <div class="slider-header"><span>📐 Boundary Volume Metric (V)</span><span id="volVal" style="color:var(--accent-blue)">1.0 L</span></div>
+                        <input type="range" id="rangeVol" min="0.5" max="2.0" value="1.0" step="0.5" oninput="changeVolume(this.value)">
+                    </div>
+
+                    <div class="slider-wrapper" id="groupRate">
+                        <div class="slider-header"><span>⚙️ Catalyst Matrix / Reaction Rate Kinetics</span><span id="rateVal" style="color:var(--accent-purple)">1x (Standard baseline)</span></div>
+                        <input type="range" id="rangeRate" min="1" max="5" value="1" step="1" oninput="changeRateKinetics(this.value)">
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3>Molar Concentration Profile History</h3>
+                    <div class="chart-legend">
+                        <div class="legend-pill"><span class="pill-dot" style="background-color:var(--accent-blue)"></span>[N₂]</div>
+                        <div class="legend-pill"><span class="pill-dot" style="background-color:var(--accent-red)"></span>[H₂]</div>
+                        <div class="legend-pill"><span class="pill-dot" style="background-color:var(--accent-green)"></span>[NH₃]</div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <svg class="chart-svg" id="realtimeChart">
+                            <line x1="40" y1="40" x2="660" y2="40" class="grid-line" />
+                            <line x1="40" y1="100" x2="660" y2="100" class="grid-line" />
+                            <line x1="40" y1="160" x2="660" y2="160" class="grid-line" />
+                            <line x1="40" y1="220" x2="660" y2="220" class="grid-line" />
+                            
+                            <path d="" class="chart-line line-n2" id="pathN2" />
+                            <path d="" class="chart-line line-h2" id="pathH2" />
+                            <path d="" class="chart-line line-nh3" id="pathThemeNH3" />
+
+                            <text x="10" y="44" class="axis-text" id="lblY4">3.0M</text>
+                            <text x="10" y="104" class="axis-text" id="lblY3">2.0M</text>
+                            <text x="10" y="164" class="axis-text" id="lblY2">1.0M</text>
+                            <text x="10" y="224" class="axis-text" id="lblY1">0.1M</text>
+                            <text x="40" y="265" class="axis-text">⏱️ Continuous System Tracking Timeline (Dynamic Scaling Enforced)</text>
+                        </svg>
+                    </div>
+
+                    <div class="metrics-grid">
+                        <div class="metric-card"><div class="label">[N₂] Conc.</div><div class="value" id="dN2">-</div></div>
+                        <div class="metric-card"><div class="label">[H₂] Conc.</div><div class="value" id="dH2">-</div></div>
+                        <div class="metric-card"><div class="label">[NH₃] Conc.</div><div class="value" id="dNH3">-</div></div>
+                        <div class="metric-card"><div class="label"><i>P</i><sub>Total</sub></div><div class="value" id="dPTot">-</div></div>
+                        <div class="metric-card" style="grid-column: span 1;"><div class="label">Constant <i>K</i><sub>c</sub></div><div class="value" id="dKc" style="color:var(--accent-blue)">-</div></div>
+                        <div class="metric-card" style="grid-column: span 1;"><div class="label">Quotient <i>Q</i><sub>c</sub></div><div class="value" id="dQc" style="color:var(--accent-red)">-</div></div>
+                        <div class="metric-card" style="grid-column: span 2;"><div class="label">Ratio <i>Q</i><sub>c</sub> / <i>K</i><sub>c</sub></div><div class="value" id="dRatio" style="font-weight:bold;">-</div></div>
+                    </div>
+
+                    <div id="status" class="status-banner equilibrium">System Coordinates Synchronized</div>
+                    <button id="reactBtn" class="action-submit-btn" onclick="triggerShiftSequence()" disabled>Dynamic Equivalence Achieved</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="page-quiz" class="page-view">
+        <div class="dashboard-card" style="max-width: 1000px; align-self: center; width: 100%;">
+            <div class="card-header">
+                <h3>Advanced AP Chemistry Assessment Room</h3>
+                <div class="quiz-nav-info" id="quizProgressLabel">Question 1</div>
+            </div>
+            <div class="card-body">
+                
+                <div class="quiz-subtabs">
+                    <button id="btnSubtabFRQ" class="quiz-subtab-btn active" onclick="switchQuizMode('FRQ')">✏️ Section II: Free Response (FRQ)</button>
+                    <button id="btnSubtabMCQ" class="quiz-subtab-btn" onclick="switchQuizMode('MCQ')">🎯 Section I: Multiple Choice (MCQ)</button>
+                </div>
+
+                <div id="panelFRQ" class="quiz-panel active">
+                    <div id="frqQuestionBox" style="font-weight:700; font-size:1.05em; line-height:1.6; color:var(--bg-slate);">Loading...</div>
+                    <textarea class="frq-textarea" id="frqInput" placeholder="Provide a thorough justification using explicit Q vs K mathematical relationships, particle collision mechanics, or clear thermodynamic dependencies. No credit given for unsupported qualitative statements."></textarea>
+                    <button class="action-submit-btn pulse" style="width: auto; align-self: flex-start; padding: 12px 24px;" onclick="submitFrqAnswer()">Submit & Reveal Official Scoring Rubric</button>
+                    <div class="reveal-box" id="frqRevealBox"></div>
+                </div>
+
+                <div id="panelMCQ" class="quiz-panel">
+                    <div id="mcqQuestionBox" style="font-weight:700; font-size:1.05em; line-height:1.6; color:var(--bg-slate); margin-bottom: 8px;">Loading...</div>
+                    <div id="mcqOptionsBox" style="display:flex; flex-direction:column; gap:2px; width:100%;"></div>
+                    <div id="mcqFeedbackBox" class="mcq-finish-box"></div>
+                </div>
+
+                <div style="display:flex; gap:12px; margin-top:14px; border-top:1px solid var(--border-color); padding-top:14px;">
+                    <button class="quiz-nav-btn" onclick="navigateQuiz(-1)">⬅️ Previous Item</button>
+                    <button class="quiz-nav-btn" onclick="navigateQuiz(1)">Next Item ➡️</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // Core System Metrics State Matrix
+            let counts = { N2: 12.0, H2: 36.0, NH3: 14.0 };
+            let particlesData = [];
+            let volume = 1.0;
+            let temperature = 300;
+            let kineticsMultiplier = 1;
+            let Kc = 0.148;
+            let pistonHeightPct = 40;
+            let shiftInterval = null;
+            const MAX_PARTICLES = 120;
+
+            let historyN2 = []; let historyH2 = []; let historyNH3 = [];
+            const MAX_HISTORY_POINTS = 100;
+            let currentGraphMaxY = 3.5;
+
+            let quizMode = 'FRQ';
+            let currentFrqIdx = 0;
+            let currentMcqIdx = 0;
+
+            function getConc(species) {
+                return ((counts[species] * 0.05) / volume).toFixed(4);
+            }
+
+            function calculateQ() {
+                let n2 = parseFloat(getConc('N2'));
+                let h2 = parseFloat(getConc('H2'));
+                let nh3 = parseFloat(getConc('NH3'));
+                if (n2 <= 0.0001 || h2 <= 0.0001) return 9999;
+                return parseFloat((Math.pow(nh3, 2) / (n2 * Math.pow(h2, 3))).toFixed(4));
+            }
+
+            window.switchMainPage = function(target) {
+                document.getElementById('nav-info').classList.remove('active');
+                document.getElementById('nav-sim').classList.remove('active');
+                document.getElementById('nav-quiz').classList.remove('active');
+                document.getElementById('page-information').classList.remove('active');
+                document.getElementById('page-simulation').classList.remove('active');
+                document.getElementById('page-quiz').classList.remove('active');
+
+                if (target === 'info') {
+                    document.getElementById('nav-info').classList.add('active');
+                    document.getElementById('page-information').classList.add('active');
+                } else if (target === 'sim') {
+                    document.getElementById('nav-sim').classList.add('active');
+                    document.getElementById('page-simulation').classList.add('active');
+                } else {
+                    document.getElementById('nav-quiz').classList.add('active');
+                    document.getElementById('page-quiz').classList.add('active');
+                    updateQuizDisplay();
+                }
+            };
+
+            function updateUI() {
+                let Q = calculateQ();
+                let isEquil = Math.abs(Q - Kc) < 0.01 || (Kc < 0.03 && Math.abs(Q - Kc) < 0.002); 
+                let total = Math.round(counts.N2 + counts.H2 + counts.NH3);
+                
+                let R = 0.08206; 
+                let totalMoles = total * 0.05;
+                let P_tot = (totalMoles * R * temperature) / volume;
+
+                document.getElementById('particleCounter').innerText = `Moles in Space: ${totalMoles.toFixed(2)} mol`;
+                document.getElementById('capWarning').style.display = total >= (MAX_PARTICLES - 10) ? "block" : "none";
+
+                let elementsBlocked = (shiftInterval !== null);
+
+                document.getElementById('addN2Btn').disabled = (total + 2 > MAX_PARTICLES) || elementsBlocked;
+                document.getElementById('addH2Btn').disabled = (total + 4 > MAX_PARTICLES) || elementsBlocked;
+                document.getElementById('addNH3Btn').disabled = (total + 2 > MAX_PARTICLES) || elementsBlocked;
+                document.getElementById('remN2Btn').disabled = (counts.N2 <= 1.5) || elementsBlocked;
+                document.getElementById('remH2Btn').disabled = (counts.H2 <= 2.0) || elementsBlocked;
+                document.getElementById('remNH3Btn').disabled = (counts.NH3 <= 0.5) || elementsBlocked;
+
+                document.getElementById('dN2').innerText = getConc('N2') + " M";
+                document.getElementById('dH2').innerText = getConc('H2') + " M";
+                document.getElementById('dNH3').innerText = getConc('NH3') + " M";
+                document.getElementById('dPTot').innerText = P_tot.toFixed(2) + " atm";
+                document.getElementById('dQc').innerText = Q >= 9999 ? "∞" : Q.toFixed(4);
+                document.getElementById('dKc').innerText = Kc.toFixed(4);
+                
+                let ratioVal = Q / Kc;
+                document.getElementById('dRatio').innerHTML = `<i>Q</i><sub>c</sub> / <i>K</i><sub>c</sub> = ${ratioVal.toFixed(3)}`;
+
+                let status = document.getElementById('status');
+                let reactBtn = document.getElementById('reactBtn');
+
+                if (isEquil) {
+                    document.getElementById('dQc').innerText = Kc.toFixed(4);
+                    document.getElementById('dRatio').innerHTML = `<i>Q</i><sub>c</sub> / <i>K</i><sub>c</sub> = 1.000`;
+                    status.innerHTML = "✨ System State: Dynamic Equilibrium Maintained (<i>Q</i><sub>c</sub> = <i>K</i><sub>c</sub>)";
+                    status.className = "status-banner equilibrium";
+                    reactBtn.innerText = "🔒 State Balanced";
+                    reactBtn.className = "action-submit-btn";
+                    reactBtn.disabled = true;
+                } else {
+                    if (Q < Kc) {
+                        status.innerHTML = `⚠️ Out of Balance: <i>Q</i><sub>c</sub> &lt; <i>K</i><sub>c</sub> (Forward Pathway Favored | <i>r</i><sub>f</sub> &gt; <i>r</i><sub>r</sub>)`;
+                        status.className = "status-banner shifting-right";
+                    } else {
+                        status.innerHTML = `⚠️ Out of Balance: <i>Q</i><sub>c</sub> &gt; <i>K</i><sub>c</sub> (Reverse Decomposition Favored | <i>r</i><sub>r</sub> &gt; <i>r</i><sub>f</sub>)`;
+                        status.className = "status-banner shifting-left";
+                    }
+                    if (!elementsBlocked) {
+                        status.innerHTML += `<br><span style="font-size:0.85em; opacity:0.8;">Stress Identified: Shift required to re-establish equivalence.</span>`;
+                        reactBtn.innerText = "🚀 Compute Reaction Vectors";
+                        reactBtn.className = "action-submit-btn pulse"; 
+                        reactBtn.disabled = false;
+                    }
+                }
+            }
+
+            function toggleInputs(disable) {
+                document.getElementById('rangeTemp').disabled = disable;
+                document.getElementById('rangeVol').disabled = disable;
+            }
+
+            window.triggerShiftSequence = function() {
+                toggleInputs(true);
+                if(shiftInterval) clearInterval(shiftInterval);
+
+                shiftInterval = setInterval(() => {
+                    let Q = calculateQ();
+                    let diff = Math.abs(Q - Kc);
+
+                    if (diff < 0.01 || (Kc < 0.03 && diff < 0.002)) {
+                        clearInterval(shiftInterval); 
+                        shiftInterval = null; 
+                        toggleInputs(false); 
+                        updateUI(); 
+                        syncChamberDOM(); 
+                        return;
+                    }
+
+                    let stepSize = diff < 0.1 ? 0.006 : 0.02;
+                    stepSize = stepSize * kineticsMultiplier;
+
+                    if (Q < Kc) {
+                        counts.N2 -= stepSize; counts.H2 -= stepSize * 3; counts.NH3 += stepSize * 2;
+                    } else {
+                        counts.N2 += stepSize; counts.H2 += stepSize * 3; counts.NH3 -= stepSize * 2;
+                    }
+                    counts.N2 = Math.max(1.0, counts.N2); counts.H2 = Math.max(1.0, counts.H2); counts.NH3 = Math.max(0.2, counts.NH3);
+                    updateUI();
+                }, 35);
+
+                updateUI(); 
+            };
+
+            function logTimelineHistory() {
+                historyN2.push(parseFloat(getConc('N2')));
+                historyH2.push(parseFloat(getConc('H2')));
+                historyNH3.push(parseFloat(getConc('NH3')));
+                if(historyN2.length > MAX_HISTORY_POINTS) { historyN2.shift(); historyH2.shift(); historyNH3.shift(); }
+                currentGraphMaxY = Math.max(...historyN2, ...historyH2, ...historyNH3, 3.0) * 1.1;
+                document.getElementById('lblY4').innerText = (currentGraphMaxY * 0.85).toFixed(2) + "M";
+                document.getElementById('lblY3').innerText = (currentGraphMaxY * 0.60).toFixed(2) + "M";
+                document.getElementById('lblY2').innerText = (currentGraphMaxY * 0.35).toFixed(2) + "M";
+                document.getElementById('lblY1').innerText = (currentGraphMaxY * 0.10).toFixed(2) + "M";
+                renderVectorPaths();
+            }
+
+            function renderVectorPaths() {
+                const chart = document.getElementById('realtimeChart');
+                const width = chart.clientWidth || 660; const height = chart.clientHeight || 280;
+                const paddingLeft = 40; const plotWidth = width - 60; const plotHeight = height - 60;
+
+                function getPathString(arr) {
+                    if (arr.length === 0) return "";
+                    return "M " + arr.map((val, i) => `${paddingLeft + (i / (MAX_HISTORY_POINTS - 1)) * plotWidth},${20 + plotHeight - (val / currentGraphMaxY) * plotHeight}`).join(" L ");
+                }
+                document.getElementById('pathN2').setAttribute('d', getPathString(historyN2));
+                document.getElementById('pathH2').setAttribute('d', getPathString(historyH2));
+                document.getElementById('pathThemeNH3').setAttribute('d', getPathString(historyNH3));
+            }
+
+            function syncChamberDOM() {
+                adjustSpeciesDOM('N2', Math.round(counts.N2));
+                adjustSpeciesDOM('H2', Math.round(counts.H2));
+                adjustSpeciesDOM('NH3', Math.round(counts.NH3));
+            }
+
+            function adjustSpeciesDOM(type, target) {
+                let active = particlesData.filter(p => p.type === type && !p.isDead);
+                if(active.length < target) generateParticles(type, target - active.length);
+                else if (active.length > target) {
+                    let surplus = active.length - target; let count = 0;
+                    for(let i = particlesData.length-1; i>=0; i--) {
+                        if(particlesData[i].type === type && !particlesData[i].isDead && count < surplus) {
+                            particlesData[i].isDead = true; particlesData[i].el.classList.add('removing');
+                            let tIdx = i; setTimeout(() => { if(particlesData[tIdx]) { particlesData[tIdx].el.remove(); particlesData.splice(tIdx, 1); } }, 300);
+                            count++;
+                        }
+                    }
+                }
+            }
+
+            function generateParticles(type, num) {
+                const box = document.getElementById('box');
+                let offset = type === 'NH3' ? 8 : (type === 'N2' ? 6 : 3);
+                for(let i=0; i<num; i++) {
+                    let el = document.createElement('div'); el.className = `particle ${type}`; box.appendChild(el);
+                    let ang = Math.random() * Math.PI * 2;
+                    let baseSpd = 0.6 + Math.random() * 1.0;
+                    particlesData.push({
+                        el: el, type: type, radius: offset, x: Math.random() * 90 + 5, y: Math.random() * (100 - pistonHeightPct - 15) + pistonHeightPct + 5,
+                        baseVx: Math.cos(ang) * baseSpd, baseVy: Math.sin(ang) * baseSpd, isDead: false
+                    });
+                }
+            }
+
+            window.injectSpecies = function(type) { if(shiftInterval) return; if(type === 'N2') counts.N2 += 3; else if(type === 'H2') counts.H2 += 6; else counts.NH3 += 4; syncChamberDOM(); updateUI(); };
+            window.removeSpecies = function(type) { if(shiftInterval) return; if(type === 'N2') counts.N2 = Math.max(1.0, counts.N2 - 3); else if(type === 'H2') counts.H2 = Math.max(1.0, counts.H2 - 6); else counts.NH3 = Math.max(0.2, counts.NH3 - 4); syncChamberDOM(); updateUI(); };
+            window.changeTemperature = function(val) { 
+                if(shiftInterval) return; 
+                temperature = parseInt(val); 
+                document.getElementById('tempVal').innerText = val + " K"; 
+                Kc = Math.max(0.0025, 0.148 * Math.pow(0.24, (temperature - 300) / 100)); 
+                particlesData.forEach(p => p.el.remove());
+                particlesData = [];
+                syncChamberDOM();
+                updateUI(); 
+            };
+            window.changeVolume = function(val) { if(shiftInterval) return; volume = parseFloat(val); document.getElementById('volVal').innerText = val + " L"; pistonHeightPct = 100 - ((volume / 2.0) * 80); document.getElementById('piston').style.height = pistonHeightPct + "%"; updateUI(); };
+            
+            window.changeRateKinetics = function(val) {
+                kineticsMultiplier = parseInt(val);
+                let labelText = val + "x (Standard baseline)";
+                if (kineticsMultiplier > 1) {
+                    labelText = val + "x (Catalyzed Low-Eₐ Transition Pathway)";
+                }
+                document.getElementById('rateVal').innerText = labelText;
+            };
+
+            const frqQuizData = [
+                { q: "<b>[FRQ 1]</b> Pure N<sub>2</sub>(g) is injected into a rigid, isothermal container holding the equilibrium system. Justify the resulting shift outcome using the exact mathematical framework of the reaction quotient Q<sub>c</sub> relative to K<sub>c</sub>.", a: "<b>Scoring Rubric Guidelines:</b><br>1. <b>Mathematical Criterion (1 point):</b> Stating that injecting N<sub>2</sub> increases a reactant concentration value within the denominator of the mass action law, directly driving the condition <b>Q<sub>c</sub> &lt; K<sub>c</sub></b>.<br>2. <b>Kinetic Linkage (1 point):</b> Recognizing that because Q<sub>c</sub> &lt; K<sub>c</sub>, the forward reaction rate must transiently exceed the reverse rate (r<sub>f</sub> &gt; r<sub>r</sub>). This establishes a net forward conversion (Shift Right) until product accumulation and reactant consumption restore the condition Q<sub>c</sub> = K<sub>c</sub>." },
+                { q: "<b>[FRQ 2]</b> The synthesis pathway has an enthalpy profile of &Delta;H° = -92.2 kJ/mol<sub>rxn</sub>. If the thermal core is raised from 300 K to 500 K, describe the impact on the magnitude of K<sub>c</sub> and justify the response utilizing Maxwell-Boltzmann and Arrhenius activation energy (E<sub>a</sub>) principles.", a: "<b>Scoring Rubric Guidelines:</b><br>1. <b>Direction and K Assessment (1 point):</b> Lowering product yields by shifting Left; stating that <b>K<sub>c</sub> must decrease</b> in value.<br>2. <b>Microscopic Activation Analysis (1 point):</b> Elevating temperature expands the kinetic velocity distribution, allowing a larger fraction of both reactants and products to clear activation barriers. However, because the reverse path is endothermic, its activation energy is larger (E<sub>a, reverse</sub> = E<sub>a, forward</sub> + |&Delta;H°|). The endothermic reverse pathway has a more severe kinetic sensitivity to temperature changes. Thus, heating accelerates the reverse rate constant (k<sub>r</sub>) to a far greater extent than the forward rate constant (k<sub>f</sub>), decreasing the ratio K<sub>c</sub> = k<sub>f</sub> / k<sub>r</sub>." },
+                { q: "<b>[FRQ 3]</b> The spatial volume of the gaseous vessel is reduced by exactly 50% under strict isothermal conditions. Derive the algebraic manifestation on Q<sub>c</sub> and deduce the directional resolution using gas stoichiometry mole counting.", a: "<b>Scoring Rubric Guidelines:</b><br>1. <b>Algebraic Derivation (1 point):</b> Halving volume doubles all initial molarities (M<sub>f</sub> = 2M<sub>0</sub>). Substituting into the quotient yields: Q<sub>c</sub> = (2[NH<sub>3</sub>])<sup>2</sup> / ((2[N<sub>2</sub>])(2[H<sub>2</sub>])<sup>3</sup>) = (4 / 16) · Q<sub>0</sub> = 0.25 · K<sub>c</sub>. Thus, <b>Q<sub>c</sub> &lt; K<sub>c</sub></b>.<br>2. <b>System Resolution (1 point):</b> The system counteracts the density spike by driving a net forward reaction (Shift Right) toward the side with fewer gas entities (2 product gas moles vs. 4 reactant gas moles), minimizing total internal wall collision frequency until Q<sub>c</sub> re-converges to K<sub>c</sub>." },
+                { q: "<b>[FRQ 4]</b> Pure Helium gas is pumped into a rigid containment vessel holding the equilibrium mixture at constant volume, causing a massive increase in total measured internal pressure. A student claims the system must shift to favor the products because high pressure drives reactions toward fewer gas moles. Critique this argument using partial pressure principles.", a: "<b>Scoring Rubric Guidelines:</b><br>1. <b>Claim Rejection (1 point):</b> The student's claim is completely invalid. High pressure *only* drives shifts if individual concentrations or active partial pressures change.<br>2. <b>Dalton's/Mass Action Justification (1 point):</b> Injecting an inert gas into a rigid container at constant volume changes total pressure, but does not alter the available free volume or the mole-to-volume ratio (n/V) of N<sub>2</sub>, H<sub>2</sub>, or NH<sub>3</sub>. Because their independent **partial pressures (P<sub>i</sub>)** remain completely constant, the terms inside the reaction quotient expression are unchanged. Therefore, <b>Q<sub>c</sub> remains perfectly equal to K<sub>c</sub>, and no shift occurs</b>." }
+            ];
+
+            const mcqQuizData = [
+                {
+                    q: "<b>[MCQ 1]</b> A rigid, evacuated 1.0 L container is charged with a mixture of N<sub>2</sub>(g), H<sub>2</sub>(g), and NH<sub>3</sub>(g) at 400 K such that the instantaneous system parameters are evaluated to have a reaction quotient of Q<sub>c</sub> = 4.5 &times; 10<sup>2</sup>. If the verified equilibrium constant for this reaction at 400 K is K<sub>c</sub> = 2.1 &times; 10<sup>-1</sup>, which of the following accurately describes the initial kinetic state of the system?",
+                    opts: [
+                        "The system is at dynamic equilibrium, meaning the forward and reverse rates are equivalent.",
+                        "The forward synthesis rate is faster than the reverse decomposition rate because reactants are thermodynamically favored.",
+                        "The reverse decomposition rate is faster than the forward synthesis rate because the system must consume products to lower Q_c toward K_c.",
+                        "No reaction will take place because the initial concentration ratios exceed the activation threshold boundaries."
+                    ],
+                    ans: 2, letter: "C",
+                    exp: "Since Q_c (450) is significantly greater than K_c (0.21), the numerator (products) is too large. To establish equilibrium, the system must run in reverse. This means the reverse rate constant/velocity temporarily exceeds the forward rate (r_r > r_f), consuming products and regenerating reactants until Q_c drops to match K_c."
+                },
+                {
+                    q: "<b>[MCQ 2]</b> The exothermic system N<sub>2</sub>(g) + 3H<sub>2</sub>(g) ⇌ 2NH<sub>3</sub>(g) is at steady-state equilibrium inside a rigid wall cylinder. If an automated cooling jacket reduces the interior system temperature, which of the following analytical options correctly pairs the shift direction with the corresponding molecular tracking mechanism?",
+                    opts: [
+                        "Shifts left because cooling reduces the collision cross-section, causing K_c to scale downward.",
+                        "Shifts right because the value of K_c increases, requiring the formation of additional products to satisfy the condition Q_c = K_c.",
+                        "No shift occurs because temperature modifications only alter the baseline rate constants without displacing the mass quotients.",
+                        "Shifts right because cooling preferentially accelerates the kinetic energy of the forward reactant molecules."
+                    ],
+                    ans: 1, letter: "B",
+                    exp: "For an exothermic reaction, heat acts as a product component. Removing heat drives a forward shift to replace it. Thermodynamically, cooling an exothermic reaction causes an increase in the actual value of K_c. Because K_c increases, the current configuration satisfies Q_c < K_c, forcing a forward shift to build products until a new balanced state is established."
+                },
+                {
+                    q: "<b>[MCQ 3]</b> A balanced mixture of the gases is maintained inside a cylinder equipped with a free-moving, frictionless piston under constant total pressure parameters. If a stream of pure, non-reactive Neon (Ne) gas is continuously injected into the cylinder, what is the thermodynamic result?",
+                    opts: [
+                        "No shift occurs because Neon is an inert element and does not alter the individual molar amounts of reactants or products.",
+                        "The system shifts right because the addition of new entities increases total internal collisions.",
+                        "The system shifts left because the movable piston expands container volume to maintain constant pressure, diluting the active partial pressures and driving Q_p > K_p.",
+                        "The value of K_c drops exponentially because the presence of noble gas matrix elements alters the baseline enthalpy coordinates."
+                    ],
+                    ans: 2, letter: "C",
+                    exp: "When an inert gas is added at constant total pressure, the flexible piston must slide outward to increase container volume. This volume expansion dilutes the partial pressures of all active gases (N₂, H₂, NH₃). Because the reactant side features a higher cumulative exponent power (1+3=4) than the product side (2), dilution drops the denominator faster than the numerator, driving Q_p > K_p. The system must shift left toward the side with more gas moles to restore balance."
+                },
+                {
+                    q: "<b>[MCQ 4]</b> Which of the following statements correctly identifies the role of a solid palladium catalyst introduced into this gas phase equilibrium network?",
+                    opts: [
+                        "It shifts the reaction position right by preferentially lowering the forward activation barrier.",
+                        "It increases the absolute numeric magnitude of K_c by optimizing the system's net enthalpy limits.",
+                        "It accelerates the rates of both the forward and reverse pathways by the exact same factor, resulting in zero shift in the equilibrium position.",
+                        "It increases the reaction quotient Q_c, driving an immediate leftward shifting vector."
+                    ],
+                    ans: 3, letter: "C",
+                    exp: "A catalyst works strictly by providing an alternative transition state pathway that lowers the activation energy (E_a) identically for both forward and reverse reaction arcs. Consequently, the rate constants k_f and k_r scale up by the exact same proportion. The net equilibrium position remains completely unchanged, and K_c stays constant."
+                }
+            ];
+
+            window.switchQuizMode = function(mode) {
+                quizMode = mode;
+                document.getElementById('btnSubtabFRQ').classList.remove('active');
+                document.getElementById('btnSubtabMCQ').classList.remove('active');
+                document.getElementById('panelFRQ').classList.remove('active');
+                document.getElementById('panelMCQ').classList.remove('active');
+
+                if(mode === 'FRQ') {
+                    document.getElementById('btnSubtabFRQ').classList.add('active');
+                    document.getElementById('panelFRQ').classList.add('active');
+                } else {
+                    document.getElementById('btnSubtabMCQ').classList.add('active');
+                    document.getElementById('panelMCQ').classList.add('active');
+                }
+                updateQuizDisplay();
+            };
+
+            function updateQuizDisplay() {
+                if(quizMode === 'FRQ') {
+                    document.getElementById('quizProgressLabel').innerText = `Section II: FRQ Item ${currentFrqIdx + 1} of ${frqQuizData.length}`;
+                    document.getElementById('frqQuestionBox').innerHTML = frqQuizData[currentFrqIdx].q;
+                    document.getElementById('frqInput').value = "";
+                    document.getElementById('frqRevealBox').style.display = "none";
+                } else {
+                    document.getElementById('quizProgressLabel').innerText = `Section I: MCQ Item ${currentMcqIdx + 1} of ${mcqQuizData.length}`;
+                    let item = mcqQuizData[currentMcqIdx];
+                    document.getElementById('mcqQuestionBox').innerHTML = item.q;
+                    
+                    let fBox = document.getElementById('mcqFeedbackBox');
+                    fBox.className = "mcq-finish-box";
+                    fBox.style.display = "none";
+                    
+                    let optionsBox = document.getElementById('mcqOptionsBox');
+                    optionsBox.innerHTML = "";
+                    
+                    const prefix = ["A", "B", "C", "D"];
+                    item.opts.forEach((opt, idx) => {
+                        let row = document.createElement('div');
+                        row.className = "mcq-option-row";
+                        
+                        let radio = document.createElement('input');
+                        radio.type = "radio";
+                        radio.name = "mcq_choice";
+                        radio.id = "opt_" + idx;
+                        radio.value = idx;
+                        
+                        let label = document.createElement('label');
+                        label.htmlFor = "opt_" + idx;
+                        label.style.cursor = "pointer";
+                        label.style.paddingLeft = "8px";
+                        label.innerHTML = `<b>(${prefix[idx]})</b> ${opt}`;
+                        
+                        row.appendChild(radio);
+                        row.appendChild(label);
+                        
+                        row.onclick = () => {
+                            if(!radio.disabled) {
+                                radio.checked = true;
+                                evaluateMcqChoice(idx);
+                            }
+                        };
+                        optionsBox.appendChild(row);
+                    });
+                }
+            }
+
+            window.submitFrqAnswer = function() {
+                let rBox = document.getElementById('frqRevealBox');
+                rBox.innerHTML = frqQuizData[currentFrqIdx].a;
+                rBox.style.display = "block";
+            };
+
+            function evaluateMcqChoice(chosenIdx) {
+                let item = mcqQuizData[currentMcqIdx];
+                let rows = document.querySelectorAll('#mcqOptionsBox .mcq-option-row');
+                let inputs = document.querySelectorAll('#mcqOptionsBox input[type="radio"]');
+                
+                rows.forEach(r => r.classList.add('disabled'));
+                inputs.forEach(i => i.disabled = true);
+                
+                let fBox = document.getElementById('mcqFeedbackBox');
+                
+                if(chosenIdx === item.ans) {
+                    rows[chosenIdx].classList.add('correct');
+                    fBox.className = "mcq-finish-box correct";
+                    fBox.innerHTML = `<b>🎉 Correct. Option (${item.letter}) is verified.</b><br>${item.exp}`;
+                } else {
+                    rows[chosenIdx].classList.add('incorrect');
+                    rows[item.ans].classList.add('correct');
+                    fBox.className = "mcq-finish-box incorrect";
+                    fBox.innerHTML = `<b>❌ Incorrect Response. Correct Option is (${item.letter}).</b><br>${item.exp}`;
+                }
+            }
+
+            window.navigateQuiz = function(direction) {
+                if(quizMode === 'FRQ') {
+                    currentFrqIdx = (currentFrqIdx + direction + frqQuizData.length) % frqQuizData.length;
+                } else {
+                    currentMcqIdx = (currentMcqIdx + direction + mcqQuizData.length) % mcqQuizData.length;
+                }
+                updateQuizDisplay();
+            };
+
+            generateParticles('N2', Math.round(counts.N2));
+            generateParticles('H2', Math.round(counts.H2));
+            generateParticles('NH3', Math.round(counts.NH3));
+            updateUI();
+            updateQuizDisplay();
+
+            setInterval(logTimelineHistory, 90);
+            setInterval(syncChamberDOM, 400); 
+
+            function updatePhysicsFrame() {
+                // Base speed scaling based on temperature
+                let tempFactor = 1.0 + (temperature - 300) / 250;
+                
+                // FIXED: The particles speed up / slow down if a reaction is actively processing,
+                // matching the dynamic rate of conversion while staying proportional to the slider!
+                let currentKineticsMultiplier = (shiftInterval !== null) ? kineticsMultiplier : 1;
+                let dt = 0.14 * tempFactor * currentKineticsMultiplier;
+
+                for(let i=0; i<particlesData.length; i++) {
+                    let p = particlesData[i]; if(p.isDead) continue;
+                    p.x += p.baseVx * dt; p.y += p.baseVy * dt;
+                    let boundTop = pistonHeightPct + p.radius + 1.5;
+                    if(p.x <= p.radius) { p.x = p.radius; p.baseVx = Math.abs(p.baseVx); }
+                    if(p.x >= 100 - p.radius) { p.x = 100 - p.radius; p.baseVx = -Math.abs(p.baseVx); }
+                    if(p.y <= boundTop) { p.y = boundTop + 0.5; p.baseVy = Math.abs(p.baseVy); }
+                    if(p.y >= 100 - p.radius) { p.y = 100 - p.radius; p.baseVy = -Math.abs(p.baseVy); }
+                    p.el.style.left = p.x + "%"; p.el.style.top = p.y + "%";
+                }
+                requestAnimationFrame(updatePhysicsFrame);
+            }
+            requestAnimationFrame(updatePhysicsFrame);
+            window.addEventListener('resize', renderVectorPaths);
+        });
+    </script>
+</body>
+</html>
